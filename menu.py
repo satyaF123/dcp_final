@@ -5,6 +5,20 @@ import tkinter as tk
 conn  = sqlite3.connect("purchases.db")
 df = pd.read_csv('dcp26_a00047588.csv')
 
+def need_want():
+    conn  = sqlite3.connect("purchases.db")
+    df = pd.read_sql_query("""
+    SELECT needed, SUM(amount) AS total
+    FROM purchases
+    GROUP BY needed
+    ORDER BY total
+    """, conn)
+    conn.close()
+    plt.barh(df["needed"], df["total"])
+    plt.title("needed?")
+    plt.xlabel("Total spent (€)")
+    plt.tight_layout()
+    plt.show()
 
 def store_spend():
     conn  = sqlite3.connect("purchases.db")
@@ -192,6 +206,8 @@ while flag == True:
         button.pack()
         button2 = tk.Button(window, text="View money spent on each store?",command = store_spend)
         button2.pack()
+        button3 = tk.Button(window, text="View money spent on needed/wanted items",command = need_want)
+        button3.pack()
         window.mainloop()
 
 
