@@ -1,10 +1,10 @@
 # Data Centric Programming Assignment 2026
 
 # Questions
-1.What category do i spend most on?
-2.which store do i spend the most on?
-3.do i spend more on items that are not needed?
-5.are some items cheaper in one store than they are in the other?
+1.What category do i spend most on?  
+2.which store do i spend the most on?  
+3.do i spend more on items that are not needed?  
+5.are some items cheaper in one store than they are in the other?  
 
 # Data Dictionary
 
