@@ -1,8 +1,41 @@
 import pandas as pd
 import sqlite3
+import matplotlib.pyplot as plt
+import tkinter as tk
 conn  = sqlite3.connect("purchases.db")
 df = pd.read_csv('dcp26_a00047588.csv')
 
+
+def store_spend():
+    conn  = sqlite3.connect("purchases.db")
+    df = pd.read_sql_query("""
+    SELECT store, SUM(amount) AS total
+    FROM purchases
+    GROUP BY store
+    ORDER BY total
+    """, conn)
+    conn.close()
+    plt.barh(df["store"], df["total"])
+    plt.title("Spending by store")
+    plt.xlabel("Total spent (€)")
+    plt.tight_layout()
+    plt.show()
+
+
+def category_spend():
+    conn  = sqlite3.connect("purchases.db")
+    df = pd.read_sql_query("""
+    SELECT Category, SUM(amount) AS total
+    FROM purchases
+    GROUP BY Category
+    ORDER BY total
+    """, conn)
+    conn.close()
+    plt.barh(df["Category"], df["total"])
+    plt.title("Spending by category")
+    plt.xlabel("Total spent (€)")
+    plt.tight_layout()
+    plt.show()
 
 
 def valid_date(text):
@@ -20,7 +53,7 @@ def write(df):
     db_df["Date purchased"] = pd.to_datetime(db_df["Date purchased"], dayfirst=True, format="mixed").dt.strftime("%Y-%m-%d")
     db_df.to_sql("purchases", conn, index=False, if_exists="replace")
 
-
+write(df)
 
 flag = True
 while flag == True:
@@ -28,7 +61,8 @@ while flag == True:
     "1:new row\n"
     "2:append row\n"
     "3:delete row\n"
-    "4:quit\n"))
+    "4:quit\n"
+    "5:analytics\n"))
     if choice == 1:
         item_name = str(input("enter the item name: ")).strip().upper()
         category = str(input("enter the item category: ")).strip()
@@ -149,6 +183,18 @@ while flag == True:
         write(df)
     elif choice == 4:
         flag = False
+    elif choice == 5:
+        window = tk.Tk()
+        window.geometry("500x400")
+        label = tk.Label(window, text="Hello! , welcome to the analytics window")
+        label.pack()
+        button = tk.Button(window, text="View money spent on each category?",command = category_spend)
+        button.pack()
+        button2 = tk.Button(window, text="View money spent on each store?",command = store_spend)
+        button2.pack()
+        window.mainloop()
+
+
 conn.close()
 
 
