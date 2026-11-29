@@ -1,5 +1,26 @@
 import pandas as pd
+import sqlite3
+conn  = sqlite3.connect("purchases.db")
 df = pd.read_csv('dcp26_a00047588.csv')
+
+
+
+def valid_date(text):
+    try:
+        pd.to_datetime(text, dayfirst=True, format="mixed")
+        return True
+    except ValueError:
+        return False
+
+
+def write(df):
+    db_df = df.copy()
+    for col in ["amount", "Unit price"]:
+        db_df[col] = pd.to_numeric(db_df[col].str.replace("€", "", regex=False).str.strip())
+    db_df["Date purchased"] = pd.to_datetime(db_df["Date purchased"], dayfirst=True, format="mixed").dt.strftime("%Y-%m-%d")
+    db_df.to_sql("purchases", conn, index=False, if_exists="replace")
+
+
 
 flag = True
 while flag == True:
@@ -13,6 +34,9 @@ while flag == True:
         category = str(input("enter the item category: ")).strip()
         category = category[0].upper() + category[1:]
         date = str(input("enter purchase date: ")).strip()
+        if not valid_date(date):
+            print("invalid date")
+            continue
         amount = float(input("enter amount spent: "))
         need = int(input("needed?:1 for yes , 0 for no"))
         if need == 1:
@@ -30,8 +54,10 @@ while flag == True:
             discount = "Yes"
         else:
             discount = "No"
-        df.loc[len(df)] = [item_name,category,date,"€ "+str(amount),need,quantity,unit,"€ "+str(round(unit_price,2)),store,discount]
+        df.loc[len(df)] = [item_name,category,date,"€ "+str(amount),need,quantity,unit,"€ "+str(round(unit_price,4)),store,discount]
         df.to_csv('dcp26_a00047588.csv', index=False)
+        write(df)
+
     elif choice == 2:
         flag1 = True
         row = int(input("row number to append: "))
@@ -56,21 +82,28 @@ while flag == True:
                 item_name = str(input("enter the new value")).strip().upper()
                 df.loc[row, "Item name"] = item_name
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 2:
                 cat = str(input("enter the new value")).strip()
                 cat = cat[0].upper() + cat[1:]
                 df.loc[row, "Category"] = cat
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 3:
                 dat = str(input("enter the new value"))
+                if not valid_date(dat):
+                    print("invalid date")
+                    continue
                 df.loc[row, "Date purchased"] = dat
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 4:
                 amount = float(input("enter the new value"))
                 df.loc[row, "amount"] = "€ " + str(amount)
                 qty = df.loc[row, "Quantity"]
-                df.loc[row, "Unit price"] = "€ " + str(round(amount / qty, 2))
+                df.loc[row, "Unit price"] = "€ " + str(round(amount / qty, 4))
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 5:
                 need = int(input("needed?:1 for yes , 0 for no"))
                 if need == 1:
@@ -78,22 +111,26 @@ while flag == True:
                 else:
                     df.loc[row, "needed"] = "No"
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 6:
                 quantity = float(input("enter the new value"))
                 df.loc[row, "Quantity"] = quantity
                 amt = float(df.loc[row, "amount"].replace("€", "").strip())
-                df.loc[row, "Unit price"] = "€ " + str(round(amt / quantity, 2))
+                df.loc[row, "Unit price"] = "€ " + str(round(amt / quantity, 4))
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 7:
                 unit = str(input("enter the new value")).strip()
                 unit = unit[0].upper() + unit[1:]
                 df.loc[row, "Unit"] = unit
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 8:
                 store = str(input("enter the new value")).strip()
                 store = store[0].upper() + store[1:]
                 df.loc[row, "store"] = store
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 9:
                 discount = int(input("discount?:1 for yes , 0 for no "))
                 if discount == 1:
@@ -101,6 +138,7 @@ while flag == True:
                 else:
                     df.loc[row, "Discount"] = "No"
                 df.to_csv('dcp26_a00047588.csv', index=False)
+                write(df)
             elif column == 10:
                 flag1 = False
     elif choice == 3:
@@ -108,8 +146,12 @@ while flag == True:
         print(df.iloc[row])
         df = df.drop(row).reset_index(drop=True)
         df.to_csv('dcp26_a00047588.csv', index=False)
+        write(df)
     elif choice == 4:
         flag = False
+conn.close()
+
+
 
 
             
