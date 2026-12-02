@@ -25,21 +25,21 @@ The data provided in this csv file is all available to me from receipts , I have
 # Description of the project
 welcome to my grocery spending project , in this repo you will see the menu I have created that I used to enter purchase information into a csv file and also gather visual analysis from the data set for interesting understandings.
 
-| receipt.jpg| [me entering rows from receipts](images/receipt.jpg) |
+[me entering rows from receipts](images/receipt.jpg) |
 
 After every grocery run I take , I would keep the receipts with me and since I do not have family in dublin , I do all the spending for groceries and therefore the dataset is quite sizeable.
 # Instructions for use
 run menu.py in VS code or a suitable IDE , the menu will be displayed in the terminal , simply choose from there
 
 the options will be as followed
-1.add a new row
-2.append a row
-3.delete a row
-4.quit from selection
-5.analytics 
+1.add a new row  
+2.append a row  
+3.delete a row  
+4.quit from selection  
+5.analytics  
 
 # How it works:
-this project uses pandas to store the frequently changing dataframe which has to be converted into the new csv file everytime a change has been made , such as a data entry , I also used sqlite to create a database and table to query and get key insights of the dataset and finally it uses tkinter to create a neat interface for analytics and entering a new row rather than a terminal.
+this project uses pandas to store the frequently changing dataframe which has to be converted into the new csv file everytime a change has been made , such as a data entry , I also used sqlite and matplotlib to create a database and table to query and visualizations to get key insights of the dataset and finally it uses tkinter to create a neat interface for analytics and entering a new row rather than a terminal.
 
 # Findings
 Q1 What category do i spend most on?
@@ -83,4 +83,4 @@ I am proud about how this project turned out because i have wanted to make somet
 
 # What I learned
 
-I learned
+I learned various technologies such as , tkinter , pandas , how data frames work , sqlite3, matplotlib and how to stay consistent with a project.
