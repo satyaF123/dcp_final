@@ -316,7 +316,7 @@ while flag == True:
         button2.pack()
         button3 = tk.Button(window, text="View money spent on needed/wanted items",command = need_want)
         button3.pack()
-        button4 = tk.Button(window, text="search item",command = price_scatter)
+        button4 = tk.Button(window, text="view spending scatterplot",command = price_scatter)
         button4.pack()
         window.mainloop()
 
