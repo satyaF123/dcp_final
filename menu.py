@@ -2,8 +2,43 @@ import pandas as pd
 import sqlite3
 import matplotlib.pyplot as plt
 import tkinter as tk
+from datetime import datetime
 conn  = sqlite3.connect("purchases.db")
 df = pd.read_csv('dcp26_a00047588.csv')
+
+def save():
+    item_name = entry1.get().strip().upper()
+    category = entry2.get().strip()
+    category = category[0].upper() + category[1:]
+    date = str(entry3.get()).strip()
+    if not valid_date(date):
+        print("invalid date")
+        window.destroy()
+        return False
+    amount = float(entry4.get())
+    need = int(entry5.get())
+    if need == 1:
+        need = "Yes"
+    else:
+        need = "No"
+    quantity = float(entry6.get())
+    unit = str(entry7.get()).strip()
+    unit = unit[0].upper() + unit[1:]
+    unit_price = amount/quantity
+    store = str(entry8.get()).strip()
+    store = store[0].upper() + store[1:]
+    discount = int(entry9.get())
+    if discount == 1:
+        discount = "Yes"
+    else:
+        discount = "No"
+    df.loc[len(df)] = [item_name,category,date,"€ "+str(amount),need,quantity,unit,"€ "+str(round(unit_price,4)),store,discount]
+    df.to_csv('dcp26_a00047588.csv', index=False)
+    write(df)
+    window.destroy()
+
+
+
 
 def need_want():
     conn  = sqlite3.connect("purchases.db")
@@ -54,7 +89,7 @@ def category_spend():
 
 def valid_date(text):
     try:
-        pd.to_datetime(text, dayfirst=True, format="mixed")
+        datetime.strptime(text.strip(), "%d/%m/%Y")
         return True
     except ValueError:
         return False
@@ -78,33 +113,47 @@ while flag == True:
     "4:quit\n"
     "5:analytics\n"))
     if choice == 1:
-        item_name = str(input("enter the item name: ")).strip().upper()
-        category = str(input("enter the item category: ")).strip()
-        category = category[0].upper() + category[1:]
-        date = str(input("enter purchase date: ")).strip()
-        if not valid_date(date):
-            print("invalid date")
-            continue
-        amount = float(input("enter amount spent: "))
-        need = int(input("needed?:1 for yes , 0 for no"))
-        if need == 1:
-            need = "Yes"
-        else:
-            need = "No"
-        quantity = float(input("enter the quantity: "))
-        unit = str(input("enter the unit: ")).strip()
-        unit = unit[0].upper() + unit[1:]
-        unit_price = amount/quantity
-        store = str(input("enter the store: ")).strip()
-        store = store[0].upper() + store[1:]
-        discount = int(input("discount?:1 for yes , 0 for no "))
-        if discount == 1:
-            discount = "Yes"
-        else:
-            discount = "No"
-        df.loc[len(df)] = [item_name,category,date,"€ "+str(amount),need,quantity,unit,"€ "+str(round(unit_price,4)),store,discount]
-        df.to_csv('dcp26_a00047588.csv', index=False)
-        write(df)
+        window = tk.Tk()
+        window.geometry("500x500")
+        label = tk.Label(window, text="item name")
+        label.pack()
+        entry1 = tk.Entry(window)
+        entry1.pack()
+        label = tk.Label(window, text="Category")
+        label.pack()
+        entry2 = tk.Entry(window)
+        entry2.pack()
+        label = tk.Label(window, text="Date Purchased")
+        label.pack()
+        entry3 = tk.Entry(window)
+        entry3.pack()
+        label = tk.Label(window, text="amount")
+        label.pack()
+        entry4 = tk.Entry(window)
+        entry4.pack()
+        label = tk.Label(window, text="needed? 1 for yes , 0 for no")
+        label.pack()
+        entry5 = tk.Entry(window)
+        entry5.pack()
+        label = tk.Label(window, text="quantity")
+        label.pack()
+        entry6 = tk.Entry(window)
+        entry6.pack()
+        label = tk.Label(window, text="unit")
+        label.pack()
+        entry7 = tk.Entry(window)
+        entry7.pack()
+        label = tk.Label(window, text="store")
+        label.pack()
+        entry8 = tk.Entry(window)
+        entry8.pack()
+        label = tk.Label(window, text="Discount?1 for yes , 0 for no")
+        label.pack()
+        entry9 = tk.Entry(window)
+        entry9.pack()
+        button = tk.Button(window, text="save to database",command=save)
+        button.pack()
+        window.mainloop()
 
     elif choice == 2:
         flag1 = True
