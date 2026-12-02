@@ -4,7 +4,7 @@
 1.What category do i spend most on?  
 2.which store do i spend the most on?  
 3.do i spend more on items that are not needed?  
-5.are some items cheaper in one store than they are in the other?  
+5.do i make more purchases in one store compared to another?  
 
 # Data Dictionary
 |Column name|Column description|
